@@ -83,6 +83,9 @@ def place_order():
         shipping_address=request.form.get("shipping_address", ""),
         fulfillment_method=request.form.get("fulfillment_method"),
         lines=tuple(OrderLine(sku=line.product.sku, quantity=line.quantity) for line in lines),
+        # Unchecked checkboxes are not sent, so a missing field is a regular order.
+        is_gift=request.form.get("is_gift") == "1",
+        gift_message=request.form.get("gift_message"),
     )
     payment = ChargeWithProcessor(payment_token, processor=FakePaymentProcessor())
 
