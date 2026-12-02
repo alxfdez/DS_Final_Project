@@ -135,7 +135,7 @@ The `tests` workflow runs pytest with coverage on Python 3.11, 3.12 and 3.13. It
 | Pull request | Contributed commits | Opened by | Approved by | Merged by |
 |---|---|---|---|---|
 | [#15](https://github.com/alxfdez/DS_Final_Project/pull/15) — code and tests (`feat/gift-orders` → `main`) | Andres Juarez (model, persistence, ordering service) · Alejandro Fernández Arias (checkout) · Allison Briseyda Ávila Moctezuma (confirmation and history) · Isaac Alejandro García Ruiz (tests) | Alejandro Amarillas Coronado | Ever Zaragoza Cerpas | Alejandro Amarillas Coronado |
-| [#16](https://github.com/alxfdez/DS_Final_Project/pull/16) — docs only (`docs/same-day-change` → `main`) | Ever Zaragoza Cerpas (document and evidence) · Andres Juarez (trade-off and PR details) | Ever Zaragoza Cerpas | Alejandro Fernández Arias | — |
+| [#16](https://github.com/alxfdez/DS_Final_Project/pull/16) — docs only (`docs/same-day-change` → `main`) | Ever Zaragoza Cerpas (document and evidence) · Andres Juarez (trade-off and PR details) | Ever Zaragoza Cerpas | Alejandro Fernández Arias | Alejandro Fernández Arias |
 
 CI was green on every push of both branches and on `main` after merging #15.
 
