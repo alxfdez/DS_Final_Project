@@ -2,7 +2,7 @@
 {% block title %}Pedido #{{ order.id }} · {{ config.STORE_NAME }}{% endblock %}
 {% block content %}
 {% set strategy = order.fulfillment_method|fulfillment_strategy %}
-<section class="order-hero"><p class="eyebrow">COMPRA CONFIRMADA</p><h1>Pedido #{{ order.id }}</h1><p>Gracias, {{ order.customer_name }}. {{ 'Un asesor te indicará dónde y cuándo recoger tu auto.' if strategy and not strategy.requires_address else 'Un asesor coordinará la entrega.' }}</p></section>
+<section class="order-hero"><p class="eyebrow">COMPRA CONFIRMADA</p><h1>Pedido #{{ order.id }}</h1>{% if order.is_gift %}<span class="fulfillment-badge gift-badge">🎁 Regalo</span>{% endif %}<p>Gracias, {{ order.customer_name }}. {{ 'Un asesor te indicará dónde y cuándo recoger tu auto.' if strategy and not strategy.requires_address else 'Un asesor coordinará la entrega.' }}</p></section>
 <div class="order-grid">
 <section class="card-table">
   {% for item in order.items %}
@@ -16,6 +16,9 @@
 <aside class="summary-card">
   <h3>Detalles</h3>
   <p><strong>{{ order.customer_email }}</strong></p>
+  {% if order.is_gift and order.gift_message %}
+  <p class="gift-message"><strong>Mensaje de regalo:</strong><br>“{{ order.gift_message }}”</p>
+  {% endif %}
   {% if strategy and not strategy.requires_address %}
   <p><strong>Recoger en agencia</strong></p>
   {% else %}
