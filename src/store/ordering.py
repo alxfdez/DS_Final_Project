@@ -5,7 +5,8 @@ into a persisted order:
 
 0. if the external order was already placed, return it (idempotency);
 1. resolve the fulfillment strategy and validate it;
-2. resolve SKUs against the catalog and check inventory;
+2. resolve SKUs against the catalog, validate the customer and the optional
+   gift message, and check inventory;
 3. compute totals;
 4. collect payment through a :class:`PaymentMethod`;
 5. persist ``Order`` + ``OrderItem`` rows and decrement stock in ONE commit.
@@ -39,6 +40,7 @@ from .payments import FakePaymentProcessor, PaymentDeclined
 __all__ = [
     "AlreadyPaid",
     "ChargeWithProcessor",
+    "GIFT_MESSAGE_MAX_LENGTH",
     "InsufficientStock",
     "InvalidFulfillment",
     "InvalidOrder",
@@ -78,6 +80,8 @@ class OrderOrigin:
 
 STOREFRONT_ORIGIN = OrderOrigin(SOURCE_STOREFRONT)
 
+GIFT_MESSAGE_MAX_LENGTH = 200
+
 
 @dataclass(frozen=True)
 class PlaceOrder:
@@ -89,6 +93,10 @@ class PlaceOrder:
     fulfillment_method: str | None = None
     shipping_address: str = ""
     origin: OrderOrigin = STOREFRONT_ORIGIN
+    # Defaults keep every existing caller (e.g. the marketplace) placing
+    # regular orders without any change.
+    is_gift: bool = False
+    gift_message: str | None = None
 
 
 @dataclass(frozen=True)
@@ -203,6 +211,8 @@ def place_order(db: Session, command: PlaceOrder, payment: PaymentMethod) -> Pla
     if not command.customer_name.strip() or not command.customer_email.strip():
         raise InvalidOrder("Faltan los datos del cliente.")
 
+    gift_message = _gift_message(command)
+
     for line in lines:
         if line.quantity > line.product.stock_quantity:
             raise InsufficientStock(line.product, line.quantity)
@@ -222,6 +232,8 @@ def place_order(db: Session, command: PlaceOrder, payment: PaymentMethod) -> Pla
         status="confirmed",
         source=origin.source,
         external_order_id=origin.external_order_id,
+        is_gift=command.is_gift,
+        gift_message=gift_message,
     )
     try:
         db.add(order)
@@ -249,6 +261,18 @@ def place_order(db: Session, command: PlaceOrder, payment: PaymentMethod) -> Pla
         db.rollback()
         raise
     return PlacedOrder(order, created=True)
+
+
+def _gift_message(command: PlaceOrder) -> str | None:
+    """Return the message to store: trimmed, ``None`` when blank or not a gift."""
+    if not command.is_gift:
+        return None
+    message = (command.gift_message or "").strip()
+    if len(message) > GIFT_MESSAGE_MAX_LENGTH:
+        raise InvalidOrder(
+            f"El mensaje de regalo no puede exceder {GIFT_MESSAGE_MAX_LENGTH} caracteres."
+        )
+    return message or None
 
 
 def _find_by_origin(db: Session, origin: OrderOrigin) -> Order | None:
