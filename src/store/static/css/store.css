@@ -43,3 +43,5 @@ code { background:#e9edf3; padding:2px 5px; border-radius:5px; }
 [hidden] { display:none !important; }
 .fulfillment-options { min-width:0; }
 .source-badge { margin-left:6px; background:#fff4e0; color:#8a5300; }
+.gift-badge { margin-left:6px; background:#fde8f0; color:#9b1d4f; }
+.gift-message { overflow-wrap:anywhere; font-style:italic; }

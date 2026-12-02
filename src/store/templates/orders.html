@@ -12,6 +12,8 @@
     <small>{{ order.customer_name }} · {{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
     <span class="fulfillment-badge">{{ strategy.label if strategy else order.fulfillment_method }}</span>
     {% if order.source == 'marketplace' %}<span class="fulfillment-badge source-badge">Marketplace · {{ order.external_order_id }}</span>{% endif %}
+    {% if order.is_gift %}<span class="fulfillment-badge gift-badge">🎁 Regalo</span>{% endif %}
+    {% if order.is_gift and order.gift_message %}<small class="gift-message">Mensaje de regalo: “{{ order.gift_message }}”</small>{% endif %}
   </span>
   <span>{{ order.total_cents|money }}</span>
 </a>

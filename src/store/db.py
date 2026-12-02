@@ -40,6 +40,8 @@ _ORDERS_ADDED_COLUMNS = {
     "fulfillment_method": "VARCHAR(30) NOT NULL DEFAULT 'standard'",
     "source": "VARCHAR(20) NOT NULL DEFAULT 'storefront'",
     "external_order_id": "VARCHAR(80)",
+    "is_gift": "BOOLEAN NOT NULL DEFAULT 0",
+    "gift_message": "VARCHAR(200)",
 }
 
 

@@ -28,6 +28,17 @@
     {% endfor %}
   </fieldset>
   <label id="shipping-address-field">Dirección de entrega<textarea name="shipping_address" rows="4"></textarea></label>
+  <fieldset class="fulfillment-options">
+    <legend>Regalo</legend>
+    <label class="fulfillment-option">
+      <input type="checkbox" name="is_gift" value="1" id="is-gift">
+      <span class="fulfillment-option-copy">
+        <strong>Es un regalo</strong>
+        <small>Puedes agregar un mensaje para quien lo recibe.</small>
+      </span>
+    </label>
+    <label id="gift-message-field" hidden>Mensaje de regalo (opcional)<textarea name="gift_message" rows="3" maxlength="200"></textarea><small><span id="gift-message-count">0</span>/200 caracteres</small></label>
+  </fieldset>
   <label>Token de pago de prueba<input required name="payment_token" value="tok_success"><small>Usa <code>tok_fail</code> para simular un pago rechazado.</small></label>
   <button>Confirmar compra</button>
 </form>
@@ -64,5 +75,19 @@
 
   fulfillmentChoices.forEach((choice) => choice.addEventListener("change", updateFulfillment));
   updateFulfillment();
+
+  const isGift = document.getElementById("is-gift");
+  const giftMessageField = document.getElementById("gift-message-field");
+  const giftMessage = giftMessageField.querySelector("textarea");
+  const giftMessageCount = document.getElementById("gift-message-count");
+
+  function updateGift() {
+    giftMessageField.hidden = !isGift.checked;
+    giftMessageCount.textContent = giftMessage.value.length;
+  }
+
+  isGift.addEventListener("change", updateGift);
+  giftMessage.addEventListener("input", updateGift);
+  updateGift();
 </script>
 {% endblock %}
