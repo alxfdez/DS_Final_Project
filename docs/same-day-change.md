@@ -13,7 +13,9 @@
   - Ever Zaragoza Cerpas
 - **Store:** Semiusados.com, an online marketplace for inspected used cars.
 - **Repository:** https://github.com/alxfdez/DS_Final_Project
-- **Pull request:** [#15 — feat: gift-orders (same-day change request)](https://github.com/alxfdez/DS_Final_Project/pull/15)
+- **Pull requests:**
+  - [#15 — feat: gift-orders (same-day change request)](https://github.com/alxfdez/DS_Final_Project/pull/15) — code and tests
+  - [#16 — docs: same-day change request document and evidence](https://github.com/alxfdez/DS_Final_Project/pull/16) — this document
 
 ## 2. Change Request Summary
 
@@ -126,9 +128,21 @@ The `tests` workflow runs pytest with coverage on Python 3.11, 3.12 and 3.13. It
 | [`bf05696`](https://github.com/alxfdez/DS_Final_Project/commit/bf05696) | Allison Briseyda Ávila Moctezuma | feat: show gift badge and gift message on order confirmation and history |
 | [`fa11875`](https://github.com/alxfdez/DS_Final_Project/commit/fa11875) | Isaac Alejandro García Ruiz | test: gift orders across ordering, persistence, UI and marketplace |
 | [`103ca85`](https://github.com/alxfdez/DS_Final_Project/commit/103ca85) | Alejandro Amarillas Coronado | Merge pull request #15 from alxfdez/feat/gift-orders |
+| [`6f03223`](https://github.com/alxfdez/DS_Final_Project/commit/6f03223) | Ever Zaragoza Cerpas | docs: add same-day change request (gift orders) document and evidence |
+
+### Participation by pull request
+
+| Pull request | Contributed commits | Opened by | Approved by | Merged by |
+|---|---|---|---|---|
+| [#15](https://github.com/alxfdez/DS_Final_Project/pull/15) — code and tests (`feat/gift-orders` → `main`) | Andres Juarez (model, persistence, ordering service) · Alejandro Fernández Arias (checkout) · Allison Briseyda Ávila Moctezuma (confirmation and history) · Isaac Alejandro García Ruiz (tests) | Alejandro Amarillas Coronado | Ever Zaragoza Cerpas | Alejandro Amarillas Coronado |
+| [#16](https://github.com/alxfdez/DS_Final_Project/pull/16) — docs only (`docs/same-day-change` → `main`) | Ever Zaragoza Cerpas (document and evidence) · Andres Juarez (trade-off and PR details) | Ever Zaragoza Cerpas | Alejandro Fernández Arias | — |
+
+CI was green on every push of both branches and on `main` after merging #15.
 
 ## 9. Trade-off / Limitation
 
-The marketplace API does not accept gift orders yet. Because the shared service already supports the fields, enabling it is a small change to the marketplace payload parser — but it was not requested, so we kept the change minimal and left it out.
+**We stored the gift data as two columns on `orders` (`is_gift`, `gift_message`) instead of a separate gift table.**
 
-We also stored the gift data as two columns on `orders` instead of a separate table. That is the simplest option for one optional message, but richer gift features (wrapping, a different recipient address, a delivery date) would justify extracting a dedicated gift record later.
+- **What we gained:** the smallest change that fits the existing design. There are no joins, no new queries and no change to how an order is created. The column upgrade mechanism from M2/M3 is reused, and old orders read as regular orders through the column defaults.
+- **What we accepted:** the `orders` table now carries two fields that are empty for most orders, and the gift concept is spread across one flag and one text column. If gift features grow (gift wrapping, a different recipient and address, a delivery date, hiding prices on the receipt), this would no longer fit in two columns. We would then extract a dedicated gift record and migrate the existing rows.
+- **Why it is the right call now:** the requirement is exactly one flag and one optional message. A separate table would add structure the requirement does not justify, which goes against "keep the solution proportional to the change".
